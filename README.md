@@ -1,4 +1,6 @@
-# Project Name
+# Document Classification
+
+Private, on-device PDF classification: OCR and text extraction, K-means clustering and a local LLM that names each cluster, behind a Streamlit UI and an asynchronous processing queue. Nothing leaves the machine.
 
 ## Table of Contents
 
@@ -19,13 +21,13 @@ The system was designed to read PDF files, classify them into six categories, an
    - **PDF Parsing** - Extracts text from the uploaded PDFs for further analysis.
    - **K-Means Clustering** - Groups the documents into six clusters based on text similarity.
    - **Internal LLM-Based Classification** - Uses a large language model (LLM) hosted locally to classify documents by analyzing the top three documents in each cluster.
-4. **Storage** - Classification results are stored in a NoSQL database (MongoDB) locally for easy retrieval and further analysis.
+4. **Storage**: Classification results are stored in a NoSQL database (MongoDB) locally for easy retrieval and further analysis.
 
-![Project Overview](report/Platform.png)
+![Platform](report/Platform.png)
 
 ## Assumptions
 
-- Due to privacy concerns, external APIs such as LLamaParse for smart PDF parsing or OpenAI models.
+- For privacy, no external APIs are used (no LlamaParse for PDF parsing, no hosted models such as OpenAI's).
 - The number of clusters will remain fixed at six.
 - We do not have pre-labeled clusters, meaning the system must infer document categories.
 - Due to the small dataset (21 documents), classical machine learning techniques may not perform well, so clustering combined with LLM classification is used.
@@ -34,17 +36,17 @@ The system was designed to read PDF files, classify them into six categories, an
 
 #### Overall
 
-![Project Overview](report/design_1.png)
+![Overall architecture](report/design_1.png)
 
 #### Queue
 
-![Project Overview](report/design_2.png)
+![Queue design](report/design_2.png)
 
 ## Evaluation
 
-![Project Overview](report/Confusion_Matrix.png)
+![Confusion matrix](report/Confusion_Matrix.png)
 
-![Project Overview](report/report.png)
+![Classification report](report/report.png)
 
 ### Performance
 
@@ -54,7 +56,7 @@ The overall classification accuracy is 76%, meaning that 76% of the documents we
 - Order has a high recall (1.00) and a decent precision (0.80), leading to an F1-score of 0.89.
 - Physician has both precision and recall at 0.50, meaning it only gets half of its classifications correct.
 
-- Prescription has low recall --> Many true "Prescription" documents were misclassified
+- Prescription has low recall: many true "Prescription" documents were misclassified
 
 The confusion between Physician and Prescription suggests that these clusters might have overlapping content.
 
@@ -62,20 +64,20 @@ The high recall for Order means that most instances are correctly retrieved, but
 
 ### Limitations
 
-- If we want to add new catagories we will have to edit the code and then the model performance might degrade with more clusters.
+- Adding categories means editing the code, and accuracy may drop as the number of clusters grows.
 
-- LLM prediction using small LLM needs a lot of prompt engineering and trial error to reach a good state. Some preprocessing on do should be done.
+- A small local LLM needs a lot of prompt engineering and trial and error to label clusters well; more text preprocessing would help.
 
-- PDF Parsing might be computational expensive. Maybe Using more advanced Parsing method could lead to better results.
+- PDF parsing is computationally expensive, and a more advanced parser could give better results.
 
 ### Future Work
 
 #### UI
 
-- A lot of work on the UI is needed, ability to control the pdf states, preview them.
+- Control PDF states and preview documents
 - Manually override cluster labels
 - Chat functionality with pdfs
-- Search Efficiently the documents
+- Efficient document search
 
 #### Queue System
 
@@ -89,7 +91,7 @@ The high recall for Order means that most instances are correctly retrieved, but
 
 #### Classification
 
-- Rather than embeddins the entire documents, we could embbedd Multiple Chunks Classification and take majority vote
+- Embed chunks instead of whole documents, classify each chunk and take a majority vote
 - Migrate to LLM solution where we classify using prompt engineering
 - Try out multiple models and compare performance
 
@@ -125,13 +127,13 @@ Follow these steps to set up the project locally:
     source venv/bin/activate
     pip install -r requirements.txt
    ```
-3. **Confirm Tessaract**
+3. **Confirm Tesseract**
 
    ```bash
    tesseract --version
    ```
 
-4. **Instal MongoDB**
+4. **Install MongoDB**
 
    ```bash
    brew tap mongodb/brew
@@ -151,8 +153,8 @@ Follow these steps to set up the project locally:
    mongosh
    use admin
    db.createUser({
-   user: "",
-   pwd: "",
+   user: "<username>",
+   pwd: "<password>",
    roles: [ { role: "root", db: "admin" } ]
    })
    ```
@@ -164,7 +166,7 @@ Follow these steps to set up the project locally:
   use db_name
 ```
 
-7. **Ollama**
+8. **Install Ollama**
 
 ```bash
   brew install ollama
@@ -174,15 +176,15 @@ Follow these steps to set up the project locally:
 
 ## Usage
 
-### Running the Frontend
+### Running the app
 
-1. **Run Streamlit App**
+1. **Start the Streamlit UI**
 
    ```bash
    streamlit run ui.py
    ```
 
-1. **Run IDP Queue**
+2. **Start the processing queue**
    ```bash
    python3 process_queue.py
    ```
